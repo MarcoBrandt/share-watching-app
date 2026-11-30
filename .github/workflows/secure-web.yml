@@ -1,0 +1,61 @@
+name: Secure Web CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  linux-and-container:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Native Linux framework tests
+        run: |
+          cmake -S . -B /tmp/ntf-build -G Ninja -DSWA_BUILD_APP=OFF -DSWA_BUILD_TESTS=ON -DCMAKE_BUILD_TYPE=Release
+          cmake --build /tmp/ntf-build --parallel 2
+          ctest --test-dir /tmp/ntf-build --output-on-failure
+      - name: API and JavaScript tests
+        run: |
+          python3 -m unittest discover -s secure-web/tests -p 'test_*.py' -v
+          node --check secure-web/web/app.js
+      - name: Build and verify containers
+        run: |
+          docker compose -f secure-web/compose.yaml up -d --build --wait
+          python3 secure-web/tests/smoke.py
+          docker compose -f secure-web/compose.yaml ps
+      - name: Trivy image scans (HIGH and CRITICAL)
+        run: |
+          for image in swa-web-api swa-web-worker; do
+            docker save "$image:local" -o "/tmp/$image.tar"
+            docker run --rm -v "/tmp/$image.tar:/scan.tar:ro" aquasec/trivy:latest image --input /scan.tar --severity HIGH,CRITICAL --exit-code 1
+          done
+      - name: Cleanup
+        if: always()
+        run: docker compose -f secure-web/compose.yaml down
+  codeql:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      security-events: write
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        include:
+          - language: c-cpp
+            mode: manual
+          - language: python
+            mode: none
+          - language: javascript-typescript
+            mode: none
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.mode }}
+      - if: matrix.mode == 'manual'
+        run: |
+          cmake -S secure-web/worker -B /tmp/codeql-build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build /tmp/codeql-build --target swa_web_indicators --parallel 2
+      - uses: github/codeql-action/analyze@v4
