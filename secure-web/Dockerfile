@@ -14,9 +14,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends libstdc++6 && r
 COPY --from=build /build/swa_web_indicators /usr/local/bin/swa_web_indicators
 COPY secure-web/worker/server.py /app/server.py
 USER 10001:10001
+HEALTHCHECK --interval=15s --timeout=3s --retries=5 CMD ["python","-I","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/health', timeout=2).close()"]
 CMD ["python","-I","/app/server.py"]
 FROM base AS api
 COPY secure-web/api /app/api
 COPY secure-web/web /app/web
 USER 10001:10001
+HEALTHCHECK --interval=15s --timeout=3s --retries=5 CMD ["python","-I","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8088/api/health', timeout=2).close()"]
 CMD ["python","-I","/app/api/server.py"]
