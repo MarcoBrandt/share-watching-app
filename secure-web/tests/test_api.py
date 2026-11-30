@@ -22,6 +22,15 @@ class ApiTest(unittest.TestCase):
     def test_duplicate_query(self):self.assertEqual(self.request('/api/v1/bars?symbol=AAPL.US&symbol=MSFT.US&days=60')[0],400)
     def test_rebinding(self):self.assertEqual(self.request('/api/health',{'Host':'evil.example'})[0],403)
     def test_cross_origin(self):self.assertEqual(self.request('/api/health',{'Origin':'https://evil.example'})[0],403)
+    def test_cross_site_top_level_navigation(self):
+        h={'Sec-Fetch-Site':'cross-site','Sec-Fetch-Mode':'navigate','Sec-Fetch-Dest':'document'}
+        self.assertEqual(self.request('/',h)[0],200)
+        self.assertEqual(self.request('/api/health',h)[0],403)
+        self.assertEqual(self.request('/api/v1/bars?symbol=NOKIA.HE&days=60',h)[0],403)
+        self.assertEqual(self.request('/',dict(h,Host='evil.example'))[0],403)
+    def test_cross_site_embedding_blocked(self):
+        self.assertEqual(self.request('/',{'Sec-Fetch-Site':'cross-site','Sec-Fetch-Mode':'navigate','Sec-Fetch-Dest':'iframe'})[0],403)
+        self.assertEqual(self.request('/',{'Sec-Fetch-Site':'cross-site','Sec-Fetch-Mode':'cors','Sec-Fetch-Dest':'empty'})[0],403)
     def test_csrf_header(self):self.assertEqual(self.request('/api/v1/bars?symbol=AAPL.US&days=60',{'X-SWA-Request':''})[0],403)
     def test_post_denied(self):self.assertEqual(self.request('/api/v1/bars',method='POST')[0],405)
     def test_no_traversal(self):self.assertEqual(self.request('/../../etc/passwd')[0],404)

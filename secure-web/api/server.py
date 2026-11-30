@@ -110,7 +110,13 @@ class Handler(BaseHTTPRequestHandler):
         # Host allowlist mitigates DNS rebinding; cross-origin requests cannot read or initiate API fetches.
         if self.headers.get_all('Host',[]) not in [[h] for h in HOSTS]: return self.send(403,{'error':'invalid host'})
         origin=self.headers.get('Origin'); host=self.headers['Host']
-        if (origin and origin!='http://'+host) or self.headers.get('Sec-Fetch-Site')=='cross-site': return self.send(403,{'error':'cross-origin denied'})
+        # Permit a top-level browser navigation to the public HTML shell only.
+        # API calls and cross-site embedding/fetching remain blocked.
+        navigation = (self.path == '/' and not origin
+                      and self.headers.get('Sec-Fetch-Mode') == 'navigate'
+                      and self.headers.get('Sec-Fetch-Dest') == 'document')
+        if ((origin and origin!='http://'+host) or self.headers.get('Sec-Fetch-Site')=='cross-site') and not navigation:
+            return self.send(403,{'error':'cross-origin denied'})
         if self.headers.get('Transfer-Encoding') or self.headers.get('Content-Length','0')!='0': return self.send(400,{'error':'unexpected body'})
         if len(self.path)>1024: return self.send(414,{'error':'request too long'})
         u=urlsplit(self.path)
