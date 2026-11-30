@@ -1,4 +1,43 @@
-# Share Watching App
+# Share Watching App — Secure Web fork
+
+**SWA Secure Web** on alkuperäiseen Apache-2.0-lisensoituun Share Watching App -projektiin perustuva paikallinen, tietoturvakovennettu selainversio (MVP). Kehitys tapahtuu haarassa `secure-web`. Alkuperäinen Qt-työpöytäsovellus ja sen ominaisuudet säilyvät erillisinä.
+
+[Suomenkielinen asennus-, arkkitehtuuri- ja auditointidokumentaatio](secure-web/README.md) · [GitHub Actions](https://github.com/MarcoBrandt/share-watching-app/actions)
+
+## Secure Web — mitä on toteutettu?
+
+- Linux/CachyOS-käyttö Rootless Dockerilla; Debian 13 Trixie ja Python 3.12 konttien sisällä.
+- Eristetty C++20 NTF -indikaattorimoottori ja Pythonin paikallinen REST API.
+- Suomenkielinen selainkäyttöliittymä: osakeseuranta, päiväkaaviot, SMA20, EMA50, RSI14, MACD ja manuaaliset positiot.
+- Oletusarvoisesti synteettinen demo; valinnainen EODHD-päivädataintegraatio (oikealla avaimella vielä varmentamatta).
+- Konttien oikeuksien minimointi, syötevalidointi, HTTP-suojaus, healthcheckit, regressiotestit sekä Trivy-, Gitleaks- ja CodeQL-auditointi.
+
+### Käynnistys
+
+Edellyttää toimivaa Rootless Docker Engineä ja Compose V2:ta.
+
+```sh
+git clone --branch secure-web https://github.com/MarcoBrandt/share-watching-app.git
+cd share-watching-app
+docker compose -f secure-web/compose.yaml up -d --build --wait
+python3 secure-web/tests/smoke.py
+```
+
+Avaa selaimessa **http://127.0.0.1:8088**. Sovellus on tarkoitettu vain paikalliseen käyttöön, ei internetiin tai lähiverkkoon julkaistavaksi.
+
+### Varmennettu tilanne 30.11.2026
+
+Paikallinen CachyOS-käännös, konttien käynnistys, 16 API-testiä, NTF-integraatiotesti ja konttien eristys on varmennettu. Debian 13 -päivityksen jälkeen Trivy ilmoitti kummallekin kontille 0 CRITICAL- ja 53 HIGH-pakettilöydöstä; HIGH-löydöksille ei ilmoitettu korjattua versiota. Dockerfile-tarkastus: 0 konfiguraatiovirhettä. Gitleaks: ei havaittuja salaisuuksia seitsemän yksilöidyn, varmennetun väärän positiivisen poikkeuksen jälkeen. CodeQL:n C++-, Python- ja JavaScript-ajot valmistuivat onnistuneesti korjauscommitissa `c70f91b`; tämä ei yksin osoita hälytysten puuttumista. Täydellinen CI, dynaaminen testaus ja jäännösriskien arviointi ovat vielä kesken.
+
+### Alkuperä ja kehitys
+
+Upstream: [ChillinItsRainy/share-watching-app](https://github.com/ChillinItsRainy/share-watching-app), lähtöcommit `7e25c80cd785ca52e598d32988b86f464964fd07`. Web-laajennus on kehitetty iteratiivisesti ChatGPT:n avustuksella: GitHub-haaran lähdekoodi- ja konfiguraatiomuutokset, käyttäjän paikalliset käännös- ja auditointitestit, lokien analyysi ja korjauscommitit. Alkuperäisen projektin lisenssi ja tekijätiedot säilytetään.
+
+---
+
+# Original upstream desktop application
+
+The following original documentation describes the upstream **Qt desktop application**, not the Secure Web MVP. Its feature list, Windows verification status and original author's background statements apply to that project.
 
 An open-source (Apache-2.0) native desktop application for watching and analysing shares, ETFs,
 forex and crypto, using **EODHD** as its data source.
