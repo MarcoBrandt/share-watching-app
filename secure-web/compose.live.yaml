@@ -1,0 +1,11 @@
+services:
+  api:
+    environment:
+      SWA_MODE: eodhd
+    secrets: [eodhd_key]
+    volumes: ['quote_cache:/data']
+secrets:
+  eodhd_key:
+    file: ./secrets/eodhd_key
+volumes:
+  quote_cache: {}

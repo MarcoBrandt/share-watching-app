@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.24)
+project(SwaWebWorker LANGUAGES C CXX)
+set(SWA_BUILD_APP OFF CACHE BOOL "" FORCE)
+set(SWA_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+add_subdirectory(../.. upstream)
+add_executable(swa_web_indicators indicators.cpp)
+target_link_libraries(swa_web_indicators PRIVATE trading_core)
+target_compile_features(swa_web_indicators PRIVATE cxx_std_20)

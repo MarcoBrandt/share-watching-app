@@ -1,0 +1,48 @@
+x-hardening: &hardening
+  user: '10001:10001'
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+  init: true
+  pids_limit: 64
+  mem_limit: 256m
+  cpus: 1.0
+  tmpfs: ['/tmp:rw,noexec,nosuid,nodev,size=16m']
+  restart: 'no'
+services:
+  indicator-worker:
+    <<: *hardening
+    build:
+      context: ..
+      dockerfile: secure-web/Dockerfile
+      target: worker
+    image: swa-web-worker:local
+    networks: [analysis]
+    healthcheck:
+      test: ['CMD', 'python', '-c', 'import urllib.request; urllib.request.urlopen("http://127.0.0.1:8090/health",timeout=2)']
+      interval: 15s
+      timeout: 3s
+      retries: 5
+  api:
+    <<: *hardening
+    build:
+      context: ..
+      dockerfile: secure-web/Dockerfile
+      target: api
+    image: swa-web-api:local
+    environment:
+      SWA_MODE: demo
+    ports: ['127.0.0.1:8088:8088']
+    networks: [analysis, edge]
+    depends_on:
+      indicator-worker:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'python', '-c', 'import urllib.request; urllib.request.urlopen("http://127.0.0.1:8088/api/health",timeout=2)']
+      interval: 15s
+      timeout: 3s
+      retries: 5
+networks:
+  analysis:
+    internal: true
+  edge: {}
