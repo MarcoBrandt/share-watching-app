@@ -1,0 +1,9 @@
+# Verified false positives in upstream SQLite C macros and FTS5 constant comparison.
+# Scope: exact historical commit, file, rule and line only; no file-wide exclusion.
+3fe31baaa75e9256830398baadb7c7b64c983e04:third_party/sqlite/sqlite3ext.h:generic-api-key:429
+3fe31baaa75e9256830398baadb7c7b64c983e04:third_party/sqlite/sqlite3ext.h:generic-api-key:585
+3fe31baaa75e9256830398baadb7c7b64c983e04:third_party/sqlite/sqlite3ext.h:generic-api-key:677
+3fe31baaa75e9256830398baadb7c7b64c983e04:third_party/sqlite/sqlite3.c:generic-api-key:143401
+3fe31baaa75e9256830398baadb7c7b64c983e04:third_party/sqlite/sqlite3.c:generic-api-key:143557
+3fe31baaa75e9256830398baadb7c7b64c983e04:third_party/sqlite/sqlite3.c:generic-api-key:143649
+3fe31baaa75e9256830398baadb7c7b64c983e04:third_party/sqlite/sqlite3.c:generic-api-key:261061
