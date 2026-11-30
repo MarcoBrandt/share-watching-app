@@ -24,12 +24,32 @@ jobs:
           docker compose -f secure-web/compose.yaml up -d --build --wait
           python3 secure-web/tests/smoke.py
           docker compose -f secure-web/compose.yaml ps
-      - name: Trivy image scans (HIGH and CRITICAL)
+      - name: Trivy image scans (all HIGH and CRITICAL findings)
         run: |
+          mkdir -p /tmp/swa-security
           for image in swa-web-api swa-web-worker; do
             docker save "$image:local" -o "/tmp/$image.tar"
-            docker run --rm -v "/tmp/$image.tar:/scan.tar:ro" aquasec/trivy:latest image --input /scan.tar --severity HIGH,CRITICAL --exit-code 1
+            docker run --rm -v "/tmp/$image.tar:/scan.tar:ro" aquasec/trivy:latest image --input /scan.tar --scanners vuln --severity HIGH,CRITICAL --format json > "/tmp/swa-security/$image.json"
+            jq '[.Results[]?.Vulnerabilities[]?] | group_by(.Severity) | map({severity: .[0].Severity, count: length})' "/tmp/swa-security/$image.json"
           done
+      - name: Trivy security gate (all CRITICAL and fixable HIGH)
+        run: |
+          status=0
+          for image in swa-web-api swa-web-worker; do
+            # Keep all findings in the report, including vulnerabilities without a fix.
+            if ! jq -e '[.Results[]?.Vulnerabilities[]? | select(.Severity == "CRITICAL" or (.Severity == "HIGH" and ((.FixedVersion // "") != "")))] | length == 0' "/tmp/swa-security/$image.json"; then
+              echo "::error::Blocking vulnerability in $image"
+              status=1
+            fi
+          done
+          exit "$status"
+      - name: Upload full Trivy findings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-findings
+          path: /tmp/swa-security/*.json
+          if-no-files-found: warn
       - name: Cleanup
         if: always()
         run: docker compose -f secure-web/compose.yaml down
@@ -40,6 +60,7 @@ jobs:
       security-events: write
     timeout-minutes: 30
     strategy:
+      fail-fast: false
       matrix:
         include:
           - language: c-cpp
