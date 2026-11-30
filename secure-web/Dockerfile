@@ -1,11 +1,12 @@
 # syntax=docker/dockerfile:1
-FROM debian:bookworm-slim AS build
-RUN apt-get update && apt-get install -y --no-install-recommends g++ cmake ninja-build ca-certificates && rm -rf /var/lib/apt/lists/*
+FROM debian:trixie-slim AS build
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends g++ cmake ninja-build ca-certificates && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
 COPY . .
 RUN cmake -S secure-web/worker -B /build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build /build --target swa_web_indicators --parallel 2 && printf '[1,2,3,4,5]\n' | /build/swa_web_indicators >/dev/null
-FROM python:3.12-slim-bookworm AS base
+FROM python:3.12-slim-trixie AS base
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
 RUN groupadd -g 10001 swa && useradd --no-log-init -u 10001 -g 10001 -M swa && mkdir -p /data /app && chown 10001:10001 /data
 WORKDIR /app
 FROM base AS worker
