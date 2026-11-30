@@ -1,6 +1,6 @@
 # SWA Secure Web 0.1 — kehitys- ja käyttöohje
 
-Paikallinen selainkäyttöliittymä Share Watching App -projektille. Tämä on Linuxissa toimiva MVP, ei alkuperäisen Qt-sovelluksen täydellinen selainporttaus eikä tietoturvasertifioitu palvelu.
+SWA Secure Web 0.1 on MarcoBrandt-repositorion itsenäisesti kehitetty, epävirallinen julkaisuversio (MVP), joka perustuu alkuperäisen Share Watching App -projektin NTF-kirjastoon. Se ei ole upstream-kehittäjän virallinen julkaisu, alkuperäisen Qt-sovelluksen täydellinen selainporttaus eikä tietoturvasertifioitu palvelu. Versiomerkintä kuvaa lähdekoodiversiota, ei julkaistua GitHub Releases -pakettia. Alkuperäisen sovelluksen dokumentaatio: [README.upstream.md](../README.upstream.md).
 
 - **Haara:** `secure-web`; alkuperäinen `main` ei muutu näillä muutoksilla.
 - **Upstream:** [ChillinItsRainy/share-watching-app](https://github.com/ChillinItsRainy/share-watching-app), lähtöcommit `7e25c80cd785ca52e598d32988b86f464964fd07`.
@@ -205,7 +205,7 @@ Odotettu: UID 10001, CapEff 0, NoNewPrivs 1, Seccomp 2, ReadOnly=true, Privilege
 | NTF smoke | Läpäisty paikallisesti, tarkistaa aidon C++-laskennan API:n kautta demodatalla. |
 | Runtime | UID, capabilities, no-new-privileges, seccomp, read-only, privileged=false ja portit varmennettu. |
 | CodeQL | C++, Python ja JavaScript: analyysiajot onnistuneet commitissa c70f91b; hälytysten sisältöä ei ole vielä arvioitu. |
-| Native CI ja täysi kontti-CI | Alkuperäinen 34/39; viisi .dll-polkuvirhettä korjattu. Uuden ajon lopullinen tulos vielä varmentamatta dokumentointihetkellä. |
+| Native CI ja täysi kontti-CI | Alkuperäinen 34/39; viisi .dll-polkuvirhettä korjattu. [CI-ajo 46385810697](https://github.com/MarcoBrandt/share-watching-app/actions/runs/46385810697) läpäisi kaikki native-, API-, JavaScript-, kontti-, smoke- ja Trivy-portin tarkastukset. |
 | OWASP ZAP / manuaalinen auditointi | Ei vielä valmis. |
 | Oikea EODHD-yhteys | Ei vielä testattu. |
 
@@ -226,7 +226,7 @@ Trivy tallentaa kaikkien HIGH/CRITICAL-CVE:iden JSON-raportit artifactiin `trivy
 - Positiot selaimen salaamattomassa localStoragessa. Ei FIFO-, valuutta-, vero-, Nordnet- tai toimeksiantotoimintoja.
 - Ei WebSocket/intraday-pariteettia, ei alkuperäisen Qt HistoryService -kerroksen käyttöä. NTF:n sisäinen Graph-rajapinta edellyttää regressiotestausta upstream-päivityksissä.
 - Alkuperäisen desktop-sovelluksen portfolio-/SQLite-transaktiolöydöksiä ei korjata tässä MVP:ssä. Sen käyttäjän native-pluginien trust-malli on erillinen.
-- Tietoturva-auditointi on kesken: selvitä CodeQL-hälytykset, native CI:n lopputulos ja jäljellä olevat CVE:t; tee OWASP ZAP -testaus ja manuaalinen lähdekoodiarviointi. Uudelleenskannaa kuvat säännöllisesti, lukitse toimitusketjun versiot ja testaa oikea EODHD-integraatio ennen laajempaa käyttöä.
+- Tietoturva-auditointi on kesken: selvitä CodeQL-hälytykset ja jäljellä olevat CVE:t; tee OWASP ZAP -testaus ja manuaalinen lähdekoodiarviointi. Uudelleenskannaa kuvat säännöllisesti, lukitse toimitusketjun versiot ja testaa oikea EODHD-integraatio ennen laajempaa käyttöä.
 
 ## 10. Projektin tiedostot
 

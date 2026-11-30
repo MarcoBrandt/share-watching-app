@@ -1,20 +1,35 @@
-# Share Watching App — Secure Web fork
+# SWA Secure Web 0.1
 
-**SWA Secure Web** on alkuperäiseen Apache-2.0-lisensoituun Share Watching App -projektiin perustuva paikallinen, tietoturvakovennettu selainversio (MVP). Kehitys tapahtuu haarassa `secure-web`. Alkuperäinen Qt-työpöytäsovellus ja sen ominaisuudet säilyvät erillisinä.
+**Itsenäisesti kehitetty selainversio · Unofficial community fork · MVP**
 
-[Suomenkielinen asennus-, arkkitehtuuri- ja auditointidokumentaatio](secure-web/README.md) · [GitHub Actions](https://github.com/MarcoBrandt/share-watching-app/actions)
+SWA Secure Web on erillinen, Linuxille suunnattu julkaisuversio, joka hyödyntää alkuperäisen Share Watching App -projektin C++20 NTF -analyysikirjastoa. Se ei ole alkuperäisen kehittäjän virallinen julkaisu, päivitys Qt-työpöytäsovellukseen eikä sen täydellinen selainporttaus.
 
-## Secure Web — mitä on toteutettu?
+| | SWA Secure Web | Alkuperäinen Share Watching App |
+|---|---|---|
+| Kehitys | [MarcoBrandt](https://github.com/MarcoBrandt), ChatGPT-avusteinen | [ChillinItsRainy](https://github.com/ChillinItsRainy) |
+| Käyttöliittymä | Selain, suomenkielinen HTML/CSS/JavaScript | Qt 6 -työpöytäsovellus |
+| Käyttöympäristö | Linux / Rootless Docker; testattu CachyOS:ssa | Upstreamin dokumentoima Windows / MinGW |
+| Arkkitehtuuri | Python REST API + eristetty C++ NTF -worker | Natiivi C++/Qt-sovellus |
+| Data | Synteettinen demo; kokeellinen EODHD-päivädata | Upstreamin EODHD-ominaisuudet |
+| Kehityshaara | `secure-web` | Upstreamin oma kehityshistoria |
+| Versio | 0.1 (MVP, lähdekoodiversio) | Upstreamin oma versiointi |
 
-- Linux/CachyOS-käyttö Rootless Dockerilla; Debian 13 Trixie ja Python 3.12 konttien sisällä.
-- Eristetty C++20 NTF -indikaattorimoottori ja Pythonin paikallinen REST API.
-- Suomenkielinen selainkäyttöliittymä: osakeseuranta, päiväkaaviot, SMA20, EMA50, RSI14, MACD ja manuaaliset positiot.
-- Oletusarvoisesti synteettinen demo; valinnainen EODHD-päivädataintegraatio (oikealla avaimella vielä varmentamatta).
-- Konttien oikeuksien minimointi, syötevalidointi, HTTP-suojaus, healthcheckit, regressiotestit sekä Trivy-, Gitleaks- ja CodeQL-auditointi.
+> **Julkaisun tila:** kehitysversio, tarkoitettu yhden luotetun käyttäjän paikalliseen käyttöön. Versiomerkintä 0.1 ei tarkoita GitHub Releases -julkaisua tai tietoturvasertifiointia. Web-version ominaisuudet ja testitulokset eivät koske alkuperäistä työpöytäsovellusta.
 
-### Käynnistys
+[Asennus, arkkitehtuuri ja tietoturva](secure-web/README.md) · [CI-tulokset](https://github.com/MarcoBrandt/share-watching-app/actions) · [Alkuperäinen projekti](https://github.com/ChillinItsRainy/share-watching-app)
 
-Edellyttää toimivaa Rootless Docker Engineä ja Compose V2:ta.
+## Ominaisuudet
+
+- Suomenkielinen selainkäyttöliittymä, seurantalista, päiväkaaviot ja manuaaliset positiot.
+- Alkuperäinen NTF-laskentamoottori: SMA20, EMA50, RSI14 ja MACD.
+- Uusi Python 3.12 REST API; SQLite-välimuisti valinnaisessa EODHD-tilassa.
+- Kaksi erillistä Debian 13 Trixie -pohjaista konttia ja Rootless Docker.
+- Ei root-oikeuksia konteissa, kirjoitussuojatut juuritiedostojärjestelmät, rajatut oikeudet ja loopback-julkaisu.
+- Regressiotestit, integraatiotesti, Trivy, Gitleaks ja CodeQL.
+
+## Käynnistys
+
+Edellyttää Rootless Docker Engineä ja Compose V2:ta. Tarkempi asennusohje on [teknisessä dokumentaatiossa](secure-web/README.md).
 
 ```sh
 git clone --branch secure-web https://github.com/MarcoBrandt/share-watching-app.git
@@ -23,197 +38,27 @@ docker compose -f secure-web/compose.yaml up -d --build --wait
 python3 secure-web/tests/smoke.py
 ```
 
-Avaa selaimessa **http://127.0.0.1:8088**. Sovellus on tarkoitettu vain paikalliseen käyttöön, ei internetiin tai lähiverkkoon julkaistavaksi.
+Avaa selaimessa **http://127.0.0.1:8088**. Demodata on synteettistä. Älä julkaise sovellusta lähiverkkoon tai internetiin; paikallisessa API:ssa ei ole autentikointia eikä TLS:ää.
 
-### Varmennettu tilanne 30.11.2026
+## Testaus ja tietoturvan tila
 
-Paikallinen CachyOS-käännös, konttien käynnistys, 16 API-testiä, NTF-integraatiotesti ja konttien eristys on varmennettu. Debian 13 -päivityksen jälkeen Trivy ilmoitti kummallekin kontille 0 CRITICAL- ja 53 HIGH-pakettilöydöstä; HIGH-löydöksille ei ilmoitettu korjattua versiota. Dockerfile-tarkastus: 0 konfiguraatiovirhettä. Gitleaks: ei havaittuja salaisuuksia seitsemän yksilöidyn, varmennetun väärän positiivisen poikkeuksen jälkeen. CodeQL:n C++-, Python- ja JavaScript-ajot valmistuivat onnistuneesti korjauscommitissa `c70f91b`; tämä ei yksin osoita hälytysten puuttumista. Täydellinen CI, dynaaminen testaus ja jäännösriskien arviointi ovat vielä kesken.
+Varmennettu 30.11.2026: paikallinen Linux/Docker-käännös, 16 API-testiä, NTF-integraatiotesti ja konttien eristys. [GitHub Actions -ajo 46385810697](https://github.com/MarcoBrandt/share-watching-app/actions/runs/46385810697) läpäisi native-testit, API- ja JavaScript-tarkastukset, konttikäännöksen, integraatiotestin, Trivy-portin sekä kolmen kielen CodeQL-analyysin.
 
-### Alkuperä ja kehitys
-
-Upstream: [ChillinItsRainy/share-watching-app](https://github.com/ChillinItsRainy/share-watching-app), lähtöcommit `7e25c80cd785ca52e598d32988b86f464964fd07`. Web-laajennus on kehitetty iteratiivisesti ChatGPT:n avustuksella: GitHub-haaran lähdekoodi- ja konfiguraatiomuutokset, käyttäjän paikalliset käännös- ja auditointitestit, lokien analyysi ja korjauscommitit. Alkuperäisen projektin lisenssi ja tekijätiedot säilytetään.
-
----
-
-# Original upstream desktop application
-
-The following original documentation describes the upstream **Qt desktop application**, not the Secure Web MVP. Its feature list, Windows verification status and original author's background statements apply to that project.
-
-An open-source (Apache-2.0) native desktop application for watching and analysing shares, ETFs,
-forex and crypto, using **EODHD** as its data source.
-
-## Background and Future Development (if any)
-
-**This was primarilly a tinkering excercise to see what can be done in a weekend with a Claude Code Pro 
-account and an "EOD-IntraDay All World" subscription.**
-
-**After this weekend I'm not planning on keeping up its development becuase it's burning through my Claude
-Code limits (up to 52% of my weekly at 9pm on Sat) and the EODHD subscription is too much for a
-tinkering exercise.**
-
-**That said, if it's useful enough for people to actually sign up to EODHD to use it, please use this
-affiliate link:**
-   eodhd.com?via=ChillinItsRainy
-
-**If I get enough credits to add more EODHD months, I'll donate another week's worth of Claude Code limits
-(and my time) to fixing any bugs or adding new features**
-
-- Requirements trace: `docs/requirements-traceability.md`. Decisions: `docs/decisions/`.
-
-## Features
-
-- **EODHD interface**: REST client behind a request planner (daily budget from `/user`, 900 req/min
-  token bucket, priorities, de-duplication, retry and back-off, 401/402/403/404/429 handling, the key
-  in the `Authorization` header and redacted from logs), WebSocket streams with a 50-slot priority
-  allocator, delayed `/real-time` polling for everything else, and symbol discovery.
-- **Local historical store** (SQLite, WAL, FTS5) with coverage-based read-through. Re-opening a chart
-  costs zero requests. Intervals 1m–1M are derived locally (session-anchored), and **Tools → Data
-  Browser** queries the store like the API.
-- **Base currency** everywhere: live forex mid rates, USD triangulation, minor units (GBX/GBp, ZAc,
-  ILA, USX). A missing rate is shown as missing and never assumed to be 1.0.
-- **Up to eight chart windows** (dock, tab, split, float) with layout presets and symbol-link groups.
-- **Layers** are containers: indicator layers hold indicators, trigger layers hold triggers and
-  drawings layers hold drawings, beside the chart layer (Bars, Candles, Hollow, Volume Candles, Line,
-  Stepped Line, Heikin Ashi, Renko, Kagi) and the volume layer. Each layer has visibility, z-order,
-  opacity, icon and lock for everything on it; items move between layers; everything can be undone.
-  Click a layer in the layer manager to send new indicators, triggers or drawings to it.
-- **Setups**: the layer manager's **Save** stores a window's chart settings and layers as the setup for
-  its symbol, loaded whenever a window switches to that symbol. *Save as default* and *Load default*
-  manage the setup for symbols without their own (without drawings). Layers are per window, so two
-  windows on one symbol can differ. **Save as…** and **Load…** in the main window save and restore
-  every window with its layers.
-- **Shared scales**: one time axis per window; layers in a pane share its right-hand price axis.
-  Drawings use only those axes, so they also show on Renko and Kagi charts (mapped through brick times).
-  Zoom and pan both axes (dragging moves the bars with the pointer: right shows earlier bars, down
-  shows higher prices), use auto or manual scaling, and switch the price axis between actual and
-  base currency. Layout presets give every window the same size.
-- **Indicators**: Indicators are written in **C++** against the Native C++ Trading Framework (NTF),
-  a scripting environment like other commercial scripting interfaces, and every built-in indicator
-  is itself an editable script built by the same pipeline as yours.
-  MA (SMA, EMA, SMMA, WMA or VWMA; offset; one line — add a second MA for a signal line), VWAP
-  (session, week, month, quarter, year, decade or century anchor;
-  standard-deviation or percentage bands), ATR (RMA/SMA/EMA/WMA), RSI (one line, optional smoothing,
-  editable levels, divergence), session open levels and volume profile (rows or ticks per row,
-  up/down, total or delta, POC, value area). **Fill items** shade between any two lines or levels
-  (a centre and an outlier line, one colour above, another below), under the lines.
-  Like commercial charting apps, a script is **compiled once** and every instance has its own inputs: change them
-  in Settings (layer manager ⚙, the legend's gear, or double-click the legend or a plotted line),
-  preview live, OK or Cancel, and *Defaults ▸ Save as default* for new instances. The legend shows
-  each indicator's inputs and values. A `</>` button opens the C++ source.
-- **Script editor**: syntax highlighting, Ctrl+B to build, a problems list and **hot reload**.
-- **Triggers** (rule builder or indicator alert conditions), **drawings** anchored to time and price,
-  a **watchlist** and a transaction-based **portfolio** (FIFO or average cost, cash ledgers, splits,
-  CSV import and export). The Watchlist, Portfolio and Trigger events are windows of their own that
-  can be moved, tabbed, floated and closed independently (View menu to reopen them).
-- **Demo mode**: synthetic instruments and a synthetic live feed, offline, with no key. Demo data is
-  always labelled synthetic and is kept in a separate cache.
-
-## Building (Windows, MinGW — the verified configuration)
-
-Prerequisites: Qt 6.8 LTS for MinGW 64-bit (with Qt WebSockets), its MinGW 13.1 toolchain, CMake ≥
-3.24 and Ninja. For example, with `aqtinstall`:
-
-```powershell
-python -m pip install aqtinstall
-aqt install-qt windows desktop 6.8.3 win64_mingw -m qtwebsockets --outputdir C:\Qt
-aqt install-tool windows desktop tools_mingw1310 --outputdir C:\Qt
-```
-
-```powershell
-$env:PATH = "C:\Qt\Tools\mingw1310_64\bin;$env:PATH"
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=C:/Qt/6.8.3/mingw_64 `
-      -DCMAKE_C_COMPILER=C:/Qt/Tools/mingw1310_64/bin/gcc.exe -DCMAKE_CXX_COMPILER=C:/Qt/Tools/mingw1310_64/bin/g++.exe
-cmake --build build
-```
-
-The build produces a **self-contained `build/bin` folder**: copy it to another Windows PC and run
-`ShareWatchingApp.exe` from it. Nothing is read from the source or build tree. The folder holds:
-
-| In `bin` | Contents |
+| Tarkastus | Viimeisin varmennettu tulos |
 |---|---|
-| `ShareWatchingApp.exe`, Qt and MinGW runtime DLLs, Qt plugin folders | the app (Qt deployed by `windeployqt`) |
-| `share/swa/tzdata`, `share/swa/aliases.json` | time-zone database and symbol aliases |
-| `share/swa/indicators` | built-in indicator sources (read-only in the script editor) |
-| `share/swa/plugins` | the built-in indicators, already built, for PCs without a C++ compiler |
-| `share/swa/templates` | templates for new indicator scripts |
-| `sdk` | the relocatable indicator SDK (headers, `trading_core`, CMake package) |
-| `LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES.md` | licence notices |
+| CRITICAL-CVE | 0 / konttikuva |
+| HIGH-CVE, joille on korjattu versio | 0 / konttikuva |
+| Muut HIGH-pakettilöydökset | 53 / konttikuva; jäännösriski arvioitava |
+| Dockerfile | 0 konfiguraatiolöydöstä |
+| Gitleaks | 0 raportoituja vuotoja, 7 yksilöityä varmennettua väärää positiivista poikkeusta |
+| Native CI, API, smoke ja CodeQL-ajot | Onnistuneet |
 
-The built-in indicator modules in `share/swa/plugins` are built during the app build from the copies in
-`share/swa/indicators`, against `bin/sdk`, with the same CMake steps the app uses for user scripts
-(`packaging/bundle_plugins.cmake`). On a PC with a compatible toolchain the app builds every script
-itself; without one, built-in indicators load the shipped modules and only your own scripts need a
-compiler. The test executables in `bin` are not needed to run the app.
+CodeQL-ajon onnistuminen ei yksin osoita hälytysten puuttumista. Oikea EODHD-yhteys, manuaalinen auditointi, dynaaminen web-testaus ja jäljellä olevien CVE-riskien arviointi eivät ole vielä valmiit.
 
-The framework alone (no Qt) builds with `-DSWA_BUILD_APP=OFF`.
+## Alkuperä, tekijät ja lisenssi
 
-Linux and macOS use the same CMake project (GCC ≥ 12, Clang ≥ 16 or AppleClang). Only Windows has
-been built and run so far.
+SWA Secure Web perustuu [ChillinItsRainy/share-watching-app](https://github.com/ChillinItsRainy/share-watching-app) -projektiin, lähtöcommit `7e25c80cd785ca52e598d32988b86f464964fd07`. Upstreamin tekijänoikeudet ja Apache-2.0-lisenssi säilytetään: [LICENSE](LICENSE), [NOTICE](NOTICE), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-## Running
+Forkin web-laajennus on kehitetty MarcoBrandt-repositoriossa iteratiivisesti ChatGPT:n avustuksella ja varmennettu paikallisilla testeillä sekä GitHub Actionsilla. Web-versiolla on oma arkkitehtuuri, dokumentaatio ja kehityspolku. Alkuperäisen sovelluksen dokumentaatio on säilytetty erikseen: [README.upstream.md](README.upstream.md). Sen ominaisuusluettelo, kehittäjän lausunnot ja asennusohjeet eivät kuvaa SWA Secure Webiä.
 
-```powershell
-build\bin\ShareWatchingApp.exe --demo          # synthetic offline data, no key
-build\bin\ShareWatchingApp.exe --eodhd         # asks for your EODHD key (stored in the OS keychain)
-build\bin\ShareWatchingApp.exe --build-indicators --demo   # build and load every indicator, then exit
-build\bin\ShareWatchingApp.exe --eodhd --check-plan        # what your EODHD plan allows; spends no API calls
-```
-
-**EODHD plans differ.** The Free/Sandbox and EOD Historical plans have no real-time WebSocket
-stream and no intraday prices. SWA tests the stream at start-up and learns the rest from the
-account and from refused requests, all without spending API calls, and locks out what the plan
-lacks: without a stream, quotes are delayed and polled; without intraday prices, intraday
-intervals, extended hours and intraday-only indicators are greyed out and charts show daily bars.
-The status bar shows *Real-time* and *Intraday* (hover for details).
-
-Other options: `--symbol AAPL.US --interval 5m --indicators swa.vwap,swa.rsi --layout 2x2
---chart-type heikin_ashi --data-dir <dir> --screenshot out.png`, and `--prebuilt-indicators` (use
-the shipped built-in modules and no compiler, as on a PC without one).
-
-On first start SWA builds every indicator script (built-ins and yours) with the detected C++
-toolchain, CMake and Ninja (about 10 s for the seven built-ins), then caches the modules by source
-hash. Without a toolchain, the built-ins load the modules shipped in `share/swa/plugins`. **Windows Smart App Control** in enforcement mode can refuse unsigned modules built on the PC;
-see `docs/decisions/0003-windows-smart-app-control.md`.
-
-## Writing an indicator
-
-*Indicators → New indicator…* creates a script from a template in your scripts folder
-(`%APPDATA%/ShareWatchingApp/scripts`). Edit `study.hpp` in the script editor and press **Ctrl+B**:
-SWA builds it, loads it through the NTF C ABI and recreates every layer that uses it. A minimal
-overlay:
-
-```cpp
-class MyLine final : public trading::IStudy {
-public:
-    trading::Result<void> define(trading::StudyBuilder& b) override {
-        using namespace trading;
-        TRADING_TRY_ASSIGN(len, b.inputs().integer("length", "Length", 50, 1, 5000));
-        TRADING_TRY_ASSIGN(ma, b.ta().wma(b.market().close(), len));
-        TRADING_TRY(b.chart().plot("WMA", ma, PlotStyle::Line, Color::rgb(0, 150, 136)));
-        return {};
-    }
-    trading::Result<void> on_bar(trading::BarContext&) override { return {}; }
-};
-TRADING_REGISTER_STUDY(MyLine, "user.my_line", 1)
-```
-
-Native indicators run with your privileges and are **not sandboxed**. Share indicators as source,
-and read source before you build it.
-
-## Tests
-
-```powershell
-build\bin\ntf_tests.exe     # NTF: golden vectors, rollback, time zones, built-ins, plugin ABI
-build\bin\swa_tests.exe     # SWA: data layer, FX, portfolio, search, transforms, planner
-```
-
-## Licence
-
-Apache-2.0 (`LICENSE`, `NOTICE`). Third-party components: `THIRD_PARTY_NOTICES.md`. Market data:
-EODHD. SWA is an independent client, not affiliated with EODHD.
-
-## Diagnostic log
-
-The app writes `bin\logs\swa.log` (older logs rotate to `swa.log.1` … `swa.log.4`); Help ▸ Open log folder opens
-it. API keys never appear in it: the key is replaced by `<redacted>`, and only a short fingerprint is logged so two
-PCs' logs show whether they use the same key. The log is safe to share when reporting a problem.
+SWA Secure Web ei ole EODHD:n tai upstream-kehittäjän virallinen tuote.
